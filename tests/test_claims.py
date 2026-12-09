@@ -73,6 +73,48 @@ class TestClaims:
         assert len(claims) == len(expected)
 
     @pytest.mark.parametrize(
+        "name, claim, key",
+        [
+            ("Nonce", CWTClaims.NONCE, 10),
+            ("ueid", CWTClaims.UEID, 256),
+            ("sueids", CWTClaims.SUEIDS, 257),
+            ("oemid", CWTClaims.OEMID, 258),
+            ("hwmodel", CWTClaims.HW_MODEL, 259),
+            ("hwversion", CWTClaims.HW_VERSION, 260),
+            ("uptime", CWTClaims.UPTIME, 261),
+            ("oemboot", CWTClaims.OEM_BOOT, 262),
+            ("dbgstat", CWTClaims.DBG_STAT, 263),
+            ("location", CWTClaims.LOCATION, 264),
+            ("eat_profile", CWTClaims.EAT_PROFILE, 265),
+            ("submods", CWTClaims.SUBMODS, 266),
+            ("bootcount", CWTClaims.BOOT_COUNT, 267),
+            ("bootseed", CWTClaims.BOOT_SEED, 268),
+            ("dloas", CWTClaims.DLOAS, 269),
+            ("swname", CWTClaims.SW_NAME, 270),
+            ("swversion", CWTClaims.SW_VERSION, 271),
+            ("manifests", CWTClaims.MANIFESTS, 272),
+            ("measurements", CWTClaims.MEASUREMENTS, 273),
+            ("measres", CWTClaims.MEAS_RES, 274),
+            ("intuse", CWTClaims.INT_USE, 275),
+        ],
+    )
+    def test_claims_from_json_with_eat_claims(self, name, claim, key):
+        assert claim == key
+        claims = Claims.from_json({name: "foo"})
+        assert claims.to_dict() == {key: "foo"}
+        assert claims.get(name) == "foo"
+
+    @pytest.mark.parametrize("name", ["nonce", "seclevel", "secboot"])
+    def test_claims_from_json_with_pre_rfc9711_eat_claim_names(self, name):
+        claims = Claims.from_json(
+            {
+                "iss": "coap://as.example.com",
+                name: "foo",
+            }
+        ).to_dict()
+        assert claims == {CWTClaims.ISS: "coap://as.example.com"}
+
+    @pytest.mark.parametrize(
         "json",
         [
             {
