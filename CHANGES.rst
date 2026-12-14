@@ -10,6 +10,7 @@ Unreleased
     - Rename ``nonce`` to ``Nonce``, its claim name in the IANA registry. ``nonce`` is still accepted as an alias for backward compatibility, but it is deprecated: ``Claims.from_json()`` and ``Claims.get()`` now emit a ``DeprecationWarning`` for it, and it will be removed in a future major version. ``Claims.from_json()`` raises ``ValueError`` if both ``Nonce`` and ``nonce`` are given, unless ``nonce`` is defined as a private claim.
     - **Breaking change**: Remove ``seclevel`` and ``CWTClaims.SEC_LEVEL``, which RFC 9711 does not define.
     - Add the other claims that RFC 9711 registers: ``sueids``, ``hwmodel``, ``hwversion``, ``uptime``, ``bootcount``, ``bootseed``, ``dloas``, ``swname``, ``swversion``, ``manifests``, ``measurements``, ``measres`` and ``intuse``.
+- Add support for ``AKP`` (``kty = 7``, RFC 9864) and ``ML-DSA-44`` (``-48``), ``ML-DSA-65`` (``-49``), and ``ML-DSA-87`` (``-50``) per RFC 9964 (requires ``cryptography >= 47.0.0`` when ML-DSA keys are used).
 
 Version 4.0.0
 -------------

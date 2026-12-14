@@ -312,9 +312,7 @@ class COSEKey:
                 if resolved_alg == 0 or resolved_alg not in COSE_ALGORITHMS_SIG_AKP.values():
                     raise ValueError(f"Unsupported or unknown alg for AKP: {alg}.")
                 if resolved_alg != cose_params[3]:
-                    raise ValueError(
-                        f"Provided alg({resolved_alg}) does not match key algorithm({cose_params[3]})."
-                    )
+                    raise ValueError(f"Provided alg({resolved_alg}) does not match key algorithm({cose_params[3]}).")
             params.update(cose_params)
         else:
             if alg:

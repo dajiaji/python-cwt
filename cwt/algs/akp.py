@@ -13,7 +13,7 @@ try:
     )
 
     _HAS_MLDSA = True
-except ImportError:  # pragma: no cover - requires cryptography >= 49.0.0
+except ImportError:  # pragma: no cover - requires cryptography >= 47.0.0
     _HAS_MLDSA = False
 
 from ..const import COSE_ALGORITHMS_SIG_AKP, COSE_KEY_OPERATION_VALUES, COSE_KEY_TYPES
@@ -29,7 +29,7 @@ _MLDSA_ALG_SPECS: dict[int, tuple[str, int, int]] = {
 
 def _mldsa_classes(alg: int) -> tuple[Any, Any]:
     if not _HAS_MLDSA:
-        raise NotImplementedError("ML-DSA requires cryptography >= 49.0.0.")
+        raise NotImplementedError("ML-DSA requires cryptography >= 47.0.0.")
     if alg == -48:
         return MLDSA44PrivateKey, MLDSA44PublicKey
     if alg == -49:
@@ -140,7 +140,7 @@ class AKPKey(AsymmetricKey):
     @staticmethod
     def to_cose_key(k: Any) -> dict[int, Any]:
         if not _HAS_MLDSA:
-            raise NotImplementedError("ML-DSA requires cryptography >= 49.0.0.")
+            raise NotImplementedError("ML-DSA requires cryptography >= 47.0.0.")
         cose_key: dict[int, Any] = {1: COSE_KEY_TYPES["AKP"]}
         if isinstance(k, (MLDSA44PublicKey, MLDSA44PrivateKey)):
             cose_key[3] = COSE_ALGORITHMS_SIG_AKP["ML-DSA-44"]
