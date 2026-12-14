@@ -423,7 +423,7 @@ class TestCOSEKey:
             ({COSEKeyParams.KTY: b"kty"}, "kty(1) should be int or str(tstr)."),
             ({COSEKeyParams.KTY: {}}, "kty(1) should be int or str(tstr)."),
             ({COSEKeyParams.KTY: []}, "kty(1) should be int or str(tstr)."),
-            ({COSEKeyParams.KTY: 7}, "Unsupported or unknown kty(1): 7."),
+            ({COSEKeyParams.KTY: 8}, "Unsupported or unknown kty(1): 8."),
             ({COSEKeyParams.KTY: COSEKeyTypes.ASYMMETRIC, COSEKeyParams.ALG: b"alg"}, "alg(3) should be int or str(tstr)."),
             ({COSEKeyParams.KTY: COSEKeyTypes.ASYMMETRIC, COSEKeyParams.ALG: {}}, "alg(3) should be int or str(tstr)."),
             ({COSEKeyParams.KTY: COSEKeyTypes.ASYMMETRIC, COSEKeyParams.ALG: []}, "alg(3) should be int or str(tstr)."),
