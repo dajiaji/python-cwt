@@ -960,3 +960,27 @@ class TestEC2Key:
             )
             pytest.fail("COSEKey.from_jwk should fail.")
         assert msg in str(err.value)
+
+    @pytest.mark.parametrize(
+        "key_ops",
+        [
+            COSEKeyOps.ENCRYPT,
+            COSEKeyOps.DECRYPT,
+            COSEKeyOps.WRAP_KEY,
+            COSEKeyOps.UNWRAP_KEY,
+            COSEKeyOps.MAC_CREATE,
+            COSEKeyOps.MAC_VERIFY,
+        ],
+    )
+    def test_ec2_key_constructor_with_each_impermissible_key_op(self, key_ops):
+        with pytest.raises(ValueError) as err:
+            EC2Key(
+                {
+                    COSEKeyParams.KTY: COSEKeyTypes.EC2,
+                    COSEKeyParams.CRV: COSEKeyCrvs.P256,
+                    COSEKeyParams.X: b"\xa7\xddc*\xff\xc2?\x8b\xf8\x9c:\xad\xccDF\x9cZ \x04P\xef\x99\x0c=\xe6 w1\x08&\xba\xd9",
+                    COSEKeyParams.Y: b"\xe2\xdb\xef\xfe\xb8\x8a\x12\xf27\xcb\x15:\x8a\xb9\x1a90B\x1a\x19^\xbc\xdc\xde\r\xb9s\xc1P\xf3\xaa\xdd",
+                    COSEKeyParams.KEY_OPS: [key_ops],
+                }
+            )
+        assert "Unknown or not permissible key_ops(4) for EC2." in str(err.value)

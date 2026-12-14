@@ -954,3 +954,26 @@ class TestOKPKey:
             )
             pytest.fail("COSEKey.from_jwk should fail.")
         assert msg in str(err.value)
+
+    @pytest.mark.parametrize(
+        "key_ops",
+        [
+            COSEKeyOps.ENCRYPT,
+            COSEKeyOps.DECRYPT,
+            COSEKeyOps.WRAP_KEY,
+            COSEKeyOps.UNWRAP_KEY,
+            COSEKeyOps.MAC_CREATE,
+            COSEKeyOps.MAC_VERIFY,
+        ],
+    )
+    def test_okp_key_constructor_with_each_impermissible_key_op(self, key_ops):
+        with pytest.raises(ValueError) as err:
+            OKPKey(
+                {
+                    COSEKeyParams.KTY: COSEKeyTypes.OKP,
+                    COSEKeyParams.CRV: COSEKeyCrvs.ED25519,
+                    COSEKeyParams.X: b"\x18Es\xe0\x9a\x83\xfd\x0e\xe9K\xa8n\xf39i\x17\xfe\n2+|\xd1q\xcc\x87\xd2\xe9\xa9\xe8 \x9b\xd9",
+                    COSEKeyParams.KEY_OPS: [key_ops],
+                }
+            )
+        assert "Unknown or not permissible key_ops(4) for OKP." in str(err.value)
