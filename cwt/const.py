@@ -35,6 +35,7 @@ CWT_CLAIM_NAMES = {
     "cti": 7,  # byte string
     "cnf": 8,  # map
     "Nonce": 10,  # bstr or list[bstr]
+    "nonce": 10,  # deprecated alias of "Nonce" (see CWT_DEPRECATED_CLAIM_NAMES)
     "ueid": 256,  # bstr
     "sueids": 257,  # map
     "oemid": 258,  # bstr or int
@@ -55,6 +56,11 @@ CWT_CLAIM_NAMES = {
     "measurements": 273,  # array
     "measres": 274,  # array
     "intuse": 275,  # integer(1, 2, 3, 4, 5)
+}
+
+# Deprecated aliases of the CWT claim names above, mapped to the names to be used instead.
+CWT_DEPRECATED_CLAIM_NAMES = {
+    "nonce": "Nonce",
 }
 
 # COSE Header Parameters
