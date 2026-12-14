@@ -86,6 +86,10 @@ CBOR Web Token (CWT) Claims
 | intuse          |        | 275   | The intended use of the EAT                           |
 +-----------------+--------+-------+-------------------------------------------------------+
 
+``nonce`` is also accepted as an alias of ``Nonce`` for backward compatibility, but it is deprecated
+and will be removed in a future major version. Using it emits a ``DeprecationWarning``.
+``Nonce`` and ``nonce`` cannot be used together unless ``nonce`` is defined as a private claim.
+
 CWT Confirmation Methods
 ------------------------
 

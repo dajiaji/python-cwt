@@ -1,8 +1,18 @@
 import json
+import warnings
 from typing import Any, Self
 
-from .const import CWT_CLAIM_NAMES
+from .const import CWT_CLAIM_NAMES, CWT_DEPRECATED_CLAIM_NAMES
 from .cose_key import COSEKey
+
+
+def _warn_deprecated_claim_name(name: str) -> None:
+    warnings.warn(
+        f'The claim name "{name}" is deprecated and will be removed in a future major version. '
+        f'Use "{CWT_DEPRECATED_CLAIM_NAMES[name]}" instead.',
+        DeprecationWarning,
+        stacklevel=3,
+    )
 
 
 class Claims:
@@ -127,6 +137,16 @@ class Claims:
         # Convert JSON to CBOR (Convert the type of key from str to int).
         cbor_claims: dict[int, Any] = {}
         for k, v in json_claims.items():
+            if k in CWT_DEPRECATED_CLAIM_NAMES:
+                if k in private_claim_names:
+                    # A private claim definition takes precedence over a deprecated alias.
+                    cbor_claims[private_claim_names[k]] = v
+                    continue
+                if CWT_DEPRECATED_CLAIM_NAMES[k] in json_claims:
+                    raise ValueError(
+                        f'"{k}" is a deprecated alias of "{CWT_DEPRECATED_CLAIM_NAMES[k]}" and they should not be used together.'
+                    )
+                _warn_deprecated_claim_name(k)
             if k not in CWT_CLAIM_NAMES:
                 if k in private_claim_names:
                     cbor_claims[private_claim_names[k]] = v
@@ -227,6 +247,8 @@ class Claims:
         int_key = 0
         if isinstance(key, str):
             int_key = self._claim_names.get(key, 0)
+            if key in CWT_DEPRECATED_CLAIM_NAMES and int_key == CWT_CLAIM_NAMES[key]:
+                _warn_deprecated_claim_name(key)
         else:
             int_key = key
         return self._claims.get(int_key, None) if int_key != 0 else None

@@ -6,6 +6,8 @@
 """
 Tests for Claims.
 """
+import warnings
+
 import pytest
 
 from cwt import Claims
@@ -104,7 +106,60 @@ class TestClaims:
         assert claims.to_dict() == {key: "foo"}
         assert claims.get(name) == "foo"
 
-    @pytest.mark.parametrize("name", ["nonce", "seclevel", "secboot"])
+    def test_claims_from_json_with_deprecated_nonce_alias(self):
+        with pytest.warns(DeprecationWarning, match='"nonce" is deprecated.*Use "Nonce" instead') as record:
+            claims = Claims.from_json({"nonce": "foo"})
+        assert len(record) == 1
+        assert record[0].filename == __file__
+        assert claims.to_dict() == {CWTClaims.NONCE: "foo"}
+
+    def test_claims_get_with_deprecated_nonce_alias(self):
+        claims = Claims.new({CWTClaims.NONCE: b"foo"})
+        with pytest.warns(DeprecationWarning, match='"nonce" is deprecated.*Use "Nonce" instead') as record:
+            assert claims.get("nonce") == b"foo"
+        assert len(record) == 1
+        assert record[0].filename == __file__
+
+    def test_claims_get_with_private_claim_named_nonce(self):
+        claims = Claims.new({-70001: "foo"}, private_claim_names={"nonce": -70001})
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            assert claims.get("nonce") == "foo"
+
+    def test_claims_from_json_with_private_claim_named_nonce(self):
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            claims = Claims.from_json({"nonce": "foo"}, private_claim_names={"nonce": -70001})
+            assert claims.to_dict() == {-70001: "foo"}
+            assert claims.get("nonce") == "foo"
+
+    def test_claims_from_json_with_nonce_and_private_claim_named_nonce(self):
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            claims = Claims.from_json({"Nonce": "foo", "nonce": "bar"}, private_claim_names={"nonce": -70001})
+            assert claims.to_dict() == {CWTClaims.NONCE: "foo", -70001: "bar"}
+
+    @pytest.mark.parametrize(
+        "json",
+        [
+            {"Nonce": "foo", "nonce": "bar"},
+            {"nonce": "bar", "Nonce": "foo"},
+            {"Nonce": "foo", "nonce": "foo"},
+        ],
+    )
+    def test_claims_from_json_with_both_nonce_and_its_deprecated_alias(self, json):
+        with pytest.raises(ValueError) as err:
+            Claims.from_json(json)
+        assert '"nonce" is a deprecated alias of "Nonce" and they should not be used together.' in str(err.value)
+
+    def test_claims_with_nonce_does_not_warn(self):
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            claims = Claims.from_json({"Nonce": "foo"})
+            assert claims.get("Nonce") == "foo"
+            assert claims.get(CWTClaims.NONCE) == "foo"
+
+    @pytest.mark.parametrize("name", ["seclevel", "secboot"])
     def test_claims_from_json_with_pre_rfc9711_eat_claim_names(self, name):
         claims = Claims.from_json(
             {
