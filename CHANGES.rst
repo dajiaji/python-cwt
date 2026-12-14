@@ -4,6 +4,13 @@ Changes
 Unreleased
 ----------
 
+- Follow RFC 9711 (The Entity Attestation Token (EAT)) for the EAT claims. `#738 <https://github.com/dajiaji/python-cwt/pull/738>`__
+    - **Breaking change**: ``ueid``, ``oemid``, ``dbgstat``, ``location``, ``eat_profile`` and ``submods`` now use the keys assigned by IANA in RFC 9711 (``256``, ``258``, ``263``, ``264``, ``265`` and ``266``) instead of the keys from early EAT drafts (``11``, ``13``, ``16``, ``17``, ``18`` and ``20``). IANA has temporarily assigned ``11`` to the unrelated ``vct`` claim.
+    - **Breaking change**: Rename ``secboot`` (``15``) to ``oemboot`` (``262``), and ``CWTClaims.SEC_BOOT`` to ``CWTClaims.OEM_BOOT``.
+    - **Breaking change**: Rename ``nonce`` to ``Nonce``, its claim name in the IANA registry.
+    - **Breaking change**: Remove ``seclevel`` and ``CWTClaims.SEC_LEVEL``, which RFC 9711 does not define.
+    - Add the other claims that RFC 9711 registers: ``sueids``, ``hwmodel``, ``hwversion``, ``uptime``, ``bootcount``, ``bootseed``, ``dloas``, ``swname``, ``swversion``, ``manifests``, ``measurements``, ``measres`` and ``intuse``.
+
 Version 4.0.0
 -------------
 

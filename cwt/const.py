@@ -34,27 +34,27 @@ CWT_CLAIM_NAMES = {
     "iat": 6,  # integer or floating-point number
     "cti": 7,  # byte string
     "cnf": 8,  # map
-    "nonce": 10,  # bstr or list[bstr]
-    "ueid": 11,  # bstr
-    "oemid": 13,  # bstr
-    "seclevel": 14,  # integer(1, 2, 3, 4)
-    "secboot": 15,  # bool
-    "dbgstat": 16,  # integer(0, 1, 2, 3, 4)
-    "location": 17,  # map
-    "eat_profile": 18,  # uri / oid
-    "submods": 20,  # map
-    # "origination": 30,  # tstr(string-or-uri)
-    # "uptime": 31,  # uint
-    # "chip-version": 32,
-    # "board-version": 33,
-    # "device-version": 34,
-    # "chip-version-scheme": 35,
-    # "board-version-scheme": 36,
-    # "device-version-scheme": 37,
-    # "ean-chip-version": 38,
-    # "ean-board-version": 39,
-    # "ean-device-version": 40,
-    # "intuse": 41,  # integer(1, 2, 3, 4, 5)
+    "Nonce": 10,  # bstr or list[bstr]
+    "ueid": 256,  # bstr
+    "sueids": 257,  # map
+    "oemid": 258,  # bstr or int
+    "hwmodel": 259,  # bstr
+    "hwversion": 260,  # array
+    "uptime": 261,  # uint
+    "oemboot": 262,  # bool
+    "dbgstat": 263,  # integer(0, 1, 2, 3, 4)
+    "location": 264,  # map
+    "eat_profile": 265,  # uri / oid
+    "submods": 266,  # map
+    "bootcount": 267,  # uint
+    "bootseed": 268,  # bstr
+    "dloas": 269,  # array
+    "swname": 270,  # tstr
+    "swversion": 271,  # array
+    "manifests": 272,  # array
+    "measurements": 273,  # array
+    "measres": 274,  # array
+    "intuse": 275,  # integer(1, 2, 3, 4, 5)
 }
 
 # COSE Header Parameters

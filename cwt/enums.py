@@ -151,14 +151,26 @@ class CWTClaims(enum.IntEnum):
     CTI = 7
     CNF = 8
     NONCE = 10
-    UEID = 11
-    OEMID = 13
-    SEC_LEVEL = 14
-    SEC_BOOT = 15
-    DBG_STAT = 16
-    LOCATION = 17
-    EAT_PROFILE = 18
-    SUBMODS = 20
+    UEID = 256
+    SUEIDS = 257
+    OEMID = 258
+    HW_MODEL = 259
+    HW_VERSION = 260
+    UPTIME = 261
+    OEM_BOOT = 262
+    DBG_STAT = 263
+    LOCATION = 264
+    EAT_PROFILE = 265
+    SUBMODS = 266
+    BOOT_COUNT = 267
+    BOOT_SEED = 268
+    DLOAS = 269
+    SW_NAME = 270
+    SW_VERSION = 271
+    MANIFESTS = 272
+    MEASUREMENTS = 273
+    MEAS_RES = 274
+    INT_USE = 275
 
 
 class COSEKeyTypes(enum.IntEnum):
