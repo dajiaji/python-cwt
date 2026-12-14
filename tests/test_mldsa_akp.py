@@ -90,6 +90,7 @@ class TestMLDSAAKP:
             priv_key,
             out="cbor2/CBORTag",
         )
+        assert isinstance(fresh_tag, cbor2.CBORTag)
         assert fresh_tag.tag == 18
         assert ctx.decode(cbor2.dumps(fresh_tag), pub_only) == b"hello post quantum signatures"
 
@@ -120,6 +121,7 @@ class TestMLDSAAKP:
         signer = Signer.from_jwk(jwk)
         ctx = COSE.new()
         cose_sign = ctx.encode_and_sign(b"multi-signer payload", signers=[signer], out="cbor2/CBORTag")
+        assert isinstance(cose_sign, cbor2.CBORTag)
         assert cose_sign.tag == 98
         assert ctx.decode(cbor2.dumps(cose_sign), pub_key) == b"multi-signer payload"
 
@@ -170,6 +172,8 @@ class TestMLDSAAKP:
         vec1 = _RFC9964_VECTORS["cose"][1]
         k0 = COSEKey.from_bytes(bytes.fromhex(vec0["key"]))
         k1 = COSEKey.from_bytes(bytes.fromhex(vec1["key"]))
+        assert isinstance(k0, AKPKey)
+        assert isinstance(k1, AKPKey)
         pub0 = COSEKey.new(
             {
                 COSEKeyParams.KTY: COSEKeyTypes.AKP,
@@ -180,6 +184,7 @@ class TestMLDSAAKP:
         )
         ctx = COSE.new(alg_auto_inclusion=True)
         signed = ctx.encode_and_sign(b"transfer 100", k0, protected={"alg": "ML-DSA-44"})
+        assert isinstance(signed, bytes)
 
         # Tampered signature fails closed with VerifyError
         parsed = cbor2.loads(signed)
