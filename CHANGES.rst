@@ -10,7 +10,9 @@ Unreleased
     - Rename ``nonce`` to ``Nonce``, its claim name in the IANA registry. ``nonce`` is still accepted as an alias for backward compatibility, but it is deprecated: ``Claims.from_json()`` and ``Claims.get()`` now emit a ``DeprecationWarning`` for it, and it will be removed in a future major version. ``Claims.from_json()`` raises ``ValueError`` if both ``Nonce`` and ``nonce`` are given, unless ``nonce`` is defined as a private claim.
     - **Breaking change**: Remove ``seclevel`` and ``CWTClaims.SEC_LEVEL``, which RFC 9711 does not define.
     - Add the other claims that RFC 9711 registers: ``sueids``, ``hwmodel``, ``hwversion``, ``uptime``, ``bootcount``, ``bootseed``, ``dloas``, ``swname``, ``swversion``, ``manifests``, ``measurements``, ``measres`` and ``intuse``.
-- Add support for ``AKP`` (``kty = 7``, RFC 9864) and ``ML-DSA-44`` (``-48``), ``ML-DSA-65`` (``-49``), and ``ML-DSA-87`` (``-50``) per RFC 9964 (requires ``cryptography >= 47.0.0`` when ML-DSA keys are used).
+- Add support for ``AKP`` (``kty = 7``) and ``ML-DSA-44`` (``-48``), ``ML-DSA-65`` (``-49``) and ``ML-DSA-87`` (``-50``) per RFC 9964. `#740 <https://github.com/dajiaji/python-cwt/pull/740>`__
+    - ML-DSA keys require ``cryptography >= 48.0.0`` with a backend that supports ML-DSA (OpenSSL 3.5+, AWS-LC or BoringSSL). Otherwise ``NotImplementedError`` is raised when an AKP key is created. Other key types are unaffected.
+    - Following RFC 9964 Section 3, ``pub(-1)`` is required for AKP private keys as well as public keys; a seed-only private key is rejected.
 
 Version 4.0.0
 -------------

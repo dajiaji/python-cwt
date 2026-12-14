@@ -100,7 +100,7 @@ COSE_KEY_TYPES = {
     "oct": 4,  # Symmetric Keys (JWK)
     "HSS-LMS": 5,  # Public key for HSS/LMS hash-based digital signature
     "WalnutDSA": 6,  # WalnutDSA public key
-    "AKP": 7,  # Algorithm Key Pair (RFC 9864)
+    "AKP": 7,  # Algorithm Key Pair (RFC 9964)
 }
 
 COSE_KEY_PARAMS_SYMMETRIC = {
@@ -305,7 +305,7 @@ COSE_ALGORITHMS_SIG_RSA = {
     # etc.
 }
 
-# COSE Algorithms for Signature with AKP (RFC 9864 / RFC 9964).
+# COSE Algorithms for Signature with AKP (RFC 9964).
 COSE_ALGORITHMS_SIG_AKP = {
     "ML-DSA-87": -50,
     "ML-DSA-65": -49,
