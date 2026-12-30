@@ -59,6 +59,8 @@ class COSEKeyParams(enum.IntEnum):
     RsA_D_I = -11
     RSA_T_I = -12
     K = -1
+    AKP_PUB = -1
+    AKP_PRIV = -2
 
 
 class COSEAlgs(enum.IntEnum):
@@ -74,6 +76,9 @@ class COSEAlgs(enum.IntEnum):
     ED448 = -53
     ESP512 = -52
     ESP384 = -51
+    ML_DSA_87 = -50
+    ML_DSA_65 = -49
+    ML_DSA_44 = -48
     ES256K = -47
     PS512 = -39
     PS384 = -38
@@ -180,6 +185,7 @@ class COSEKeyTypes(enum.IntEnum):
     ASYMMETRIC = 4
     # HSS_LMS = 5
     # WALNUT_DSA = 6
+    AKP = 7
 
 
 class COSEKeyCrvs(enum.IntEnum):

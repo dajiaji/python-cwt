@@ -27,7 +27,7 @@ class COSEKeyInterface(CBORProcessor):
             raise ValueError("kty(1) not found.")
         if not isinstance(params[1], int) and not isinstance(params[1], str):
             raise ValueError("kty(1) should be int or str(tstr).")
-        if isinstance(params[1], int) and params[1] not in [1, 2, 3, 4, 5, 6]:
+        if isinstance(params[1], int) and params[1] not in [1, 2, 3, 4, 5, 6, 7]:
             raise ValueError(f"Unknown kty: {params[1]}")
         if isinstance(params[1], str) and params[1] not in COSE_KEY_TYPES:
             raise ValueError(f"Unknown kty: {params[1]}")

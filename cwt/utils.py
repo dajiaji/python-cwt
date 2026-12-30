@@ -17,6 +17,7 @@ from .const import (
     COSE_NAMED_ALGORITHMS_SUPPORTED,
     JWK_ELLIPTIC_CURVES,
     JWK_OPERATIONS,
+    JWK_PARAMS_AKP,
     JWK_PARAMS_EC,
     JWK_PARAMS_OKP,
     JWK_PARAMS_RSA,
@@ -295,6 +296,16 @@ def jwk_to_cose_key_params(data: str | bytes | dict[str, Any]) -> dict[int, Any]
                 continue
             cose_key[JWK_PARAMS_RSA[k]] = base64url_decode(v)
         if -3 not in cose_key:
+            is_public = True
+
+    elif cose_key[1] == 7:  # AKP
+        for k, v in jwk.items():
+            if k not in JWK_PARAMS_AKP:
+                continue
+            if not isinstance(v, str):
+                raise ValueError(f"{k} should be str.")
+            cose_key[JWK_PARAMS_AKP[k]] = base64url_decode(v)
+        if -2 not in cose_key:
             is_public = True
 
     else:  # OKP/EC2

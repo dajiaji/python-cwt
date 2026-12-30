@@ -2,6 +2,7 @@ from typing import Any
 
 import cbor2
 from cryptography import x509
+from cryptography.exceptions import UnsupportedAlgorithm
 from cryptography.hazmat.primitives.asymmetric.ec import (
     EllipticCurvePrivateKey,
     EllipticCurvePublicKey,
@@ -12,6 +13,7 @@ from cryptography.hazmat.primitives.serialization import (
     load_pem_public_key,
 )
 
+from .algs.akp import AKPKey
 from .algs.ec2 import EC2Key
 from .algs.okp import OKPKey
 from .algs.raw import RawKey
@@ -28,6 +30,7 @@ from .algs.symmetric import (
 from .const import (
     COSE_ALGORITHMS_CKDM_KEY_AGREEMENT,
     COSE_ALGORITHMS_RSA,
+    COSE_ALGORITHMS_SIG_AKP,
     COSE_ALGORITHMS_SIG_EC2,
     COSE_ALGORITHMS_SIG_OKP,
     COSE_ALGORITHMS_SYMMETRIC,
@@ -55,6 +58,8 @@ class COSEKey:
             COSEKeyInterface: A COSE key object.
         Raises:
             ValueError: Invalid arguments.
+            NotImplementedError: An ML-DSA (AKP) key is given but the installed ``cryptography`` does not
+                support ML-DSA.
         """
 
         # Validate COSE Key common parameters.
@@ -68,6 +73,8 @@ class COSEKey:
             return EC2Key(params)
         if params[COSEKeyParams.KTY] == 3:
             return RSAKey(params)
+        if params[COSEKeyParams.KTY] == 7:
+            return AKPKey(params)
         if params[COSEKeyParams.KTY] != 4:
             raise ValueError(f"Unsupported or unknown kty(1): {params[1]}.")
         if COSEKeyParams.ALG not in params:
@@ -187,6 +194,8 @@ class COSEKey:
         Raises:
             ValueError: Invalid arguments.
             DecodeError: Failed to decode the key data.
+            NotImplementedError: An ML-DSA (AKP) key is given but the installed ``cryptography`` does not
+                support ML-DSA.
         """
         params = cbor2.loads(key_data, allow_duplicate_keys=False)
         return cls.new(params)
@@ -203,6 +212,8 @@ class COSEKey:
         Raises:
             ValueError: Invalid arguments.
             DecodeError: Failed to decode the key data.
+            NotImplementedError: An ML-DSA (AKP) key is given but the installed ``cryptography`` does not
+                support ML-DSA.
         """
         return cls.new(jwk_to_cose_key_params(data))
 
@@ -222,6 +233,9 @@ class COSEKey:
             alg (int | str): An algorithm label(int) or name(str).
                 Different from ::func::`cwt.COSEKey.from_symmetric_key`, it is only used when an algorithm
                 cannot be specified by the PEM data, such as RSA family algorithms.
+                For an ML-DSA key the algorithm is taken from the key itself, so ``alg`` is optional; if given,
+                it must be ``ML-DSA-44`` (``-48``), ``ML-DSA-65`` (``-49``) or ``ML-DSA-87`` (``-50``) and match
+                the key.
             kid (bytes | str): A key identifier.
             key_ops (list[int] | list[str]): A list of key operation values. Following values can be used:
                 ``1("sign")``, ``2("verify")``, ``3("encrypt")``, ``4("decrypt")``, ``5("wrap key")``,
@@ -232,21 +246,28 @@ class COSEKey:
         Raises:
             ValueError: Invalid arguments.
             DecodeError: Failed to decode the key data.
+            NotImplementedError: The installed ``cryptography`` backend cannot load the key type in the PEM
+                data (for example an ML-DSA key with ``cryptography`` 47.0.0).
         """
         if isinstance(key_data, str):
             key_data = key_data.encode("utf-8")
         key_str = key_data.decode("utf-8")
         k: Any = None
-        if "BEGIN PUBLIC" in key_str:
-            k = load_pem_public_key(key_data)
-        elif "BEGIN CERTIFICATE" in key_str:
-            k = x509.load_pem_x509_certificate(key_data).public_key()
-        elif "BEGIN PRIVATE" in key_str:
-            k = load_pem_private_key(key_data, password=None)
-        elif "BEGIN EC PRIVATE" in key_str:
-            k = load_pem_private_key(key_data, password=None)
-        else:
-            raise ValueError("Failed to decode PEM.")
+        try:
+            if "BEGIN PUBLIC" in key_str:
+                k = load_pem_public_key(key_data)
+            elif "BEGIN CERTIFICATE" in key_str:
+                k = x509.load_pem_x509_certificate(key_data).public_key()
+            elif "BEGIN PRIVATE" in key_str:
+                k = load_pem_private_key(key_data, password=None)
+            elif "BEGIN EC PRIVATE" in key_str:
+                k = load_pem_private_key(key_data, password=None)
+            else:
+                raise ValueError("Failed to decode PEM.")
+        except UnsupportedAlgorithm as err:
+            # e.g. an ML-DSA key with cryptography 47.0.0, which ships the mldsa module but whose
+            # OpenSSL builds cannot load ML-DSA keys.
+            raise NotImplementedError(f"The installed cryptography cannot load this key: {err}") from err
 
         params: dict[int, Any] = {}
         if isinstance(kid, str):
@@ -301,6 +322,15 @@ class COSEKey:
                         raise ValueError(f"Unsupported or unknown alg for EC2: {alg}.")
                 params[3] = alg
             params.update(EC2Key.to_cose_key(k))
+        elif AKPKey.is_mldsa_key(k):
+            cose_params = AKPKey.to_cose_key(k)
+            if alg:
+                resolved_alg = alg if isinstance(alg, int) else COSE_ALGORITHMS_SIG_AKP.get(alg, 0)
+                if resolved_alg == 0 or resolved_alg not in COSE_ALGORITHMS_SIG_AKP.values():
+                    raise ValueError(f"Unsupported or unknown alg for AKP: {alg}.")
+                if resolved_alg != cose_params[3]:
+                    raise ValueError(f"Provided alg({resolved_alg}) does not match key algorithm({cose_params[3]}).")
+            params.update(cose_params)
         else:
             if alg:
                 if isinstance(alg, str):

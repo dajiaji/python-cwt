@@ -100,6 +100,7 @@ COSE_KEY_TYPES = {
     "oct": 4,  # Symmetric Keys (JWK)
     "HSS-LMS": 5,  # Public key for HSS/LMS hash-based digital signature
     "WalnutDSA": 6,  # WalnutDSA public key
+    "AKP": 7,  # Algorithm Key Pair (RFC 9964)
 }
 
 COSE_KEY_PARAMS_SYMMETRIC = {
@@ -304,12 +305,22 @@ COSE_ALGORITHMS_SIG_RSA = {
     # etc.
 }
 
+# COSE Algorithms for Signature with AKP (RFC 9964).
+COSE_ALGORITHMS_SIG_AKP = {
+    "ML-DSA-87": -50,
+    "ML-DSA-65": -49,
+    "ML-DSA-44": -48,
+}
+
 # JOSE Algorithms supported.
 JOSE_ALGORITHMS_SUPPORTED = {
     "RS512": -259,
     "RS384": -258,
     "RS256": -257,
     "Ed448": -53,
+    "ML-DSA-87": -50,
+    "ML-DSA-65": -49,
+    "ML-DSA-44": -48,
     "ES256K": -47,
     "PS512": -39,
     "PS384": -38,
@@ -362,11 +373,17 @@ JWK_PARAMS_RSA = {
     "oth": -9,
 }
 
+JWK_PARAMS_AKP = {
+    "pub": -1,
+    "priv": -2,
+}
+
 JWK_TYPES = {
     "OKP": 1,
     "EC": 2,  # EC2
     "RSA": 3,
     "oct": 4,  # Symmetric
+    "AKP": 7,  # Algorithm Key Pair
 }
 
 JWK_OPERATIONS = {
@@ -439,11 +456,12 @@ COSE_ALGORITHMS_SYMMETRIC = {
 # COSE Algorithms for RSA Keys.
 COSE_ALGORITHMS_RSA = {**COSE_ALGORITHMS_SIG_RSA}
 
-# COSE Algorithms for RSA Keys.
+# COSE Algorithms for Signature.
 COSE_ALGORITHMS_SIGNATURE = {
     **COSE_ALGORITHMS_SIG_OKP,
     **COSE_ALGORITHMS_SIG_EC2,
     **COSE_ALGORITHMS_SIG_RSA,
+    **COSE_ALGORITHMS_SIG_AKP,
 }
 
 # All of Supported COSE Algorithms.
